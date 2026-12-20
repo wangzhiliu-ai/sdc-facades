@@ -1,6 +1,7 @@
 
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>Array.from(e.querySelectorAll(s))
 const app=$('#app'),modal=$('#modal'),tel='15826005526'
+const materialName='自洁装饰混凝土'
 const paths={
  heart:`<path d="M20.6 4.9a5.4 5.4 0 0 0-7.7 0L12 5.8l-.9-.9a5.45 5.45 0 0 0-7.7 7.7L12 21l8.6-8.4a5.45 5.45 0 0 0 0-7.7Z"/>`,
  search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
@@ -38,7 +39,7 @@ const fav=id=>`<button class="heart ${likes.includes(id)?'liked':''}" aria-press
 const cats=['石纹','木纹','素色','砖纹','条纹','水泥肌理']
 const catCovers=['s2','g2','f1','j3','c2','p4']
 const slides=[
- ['庭院别墅','浅砂石纹','m2','t1','窑业外墙板','从板材纹理到建筑立面，探索外墙的更多可能。'],
+ ['庭院别墅','浅砂石纹','m2','t1',materialName,'从板材纹理到建筑立面，探索外墙的更多可能。'],
  ['林间茶室','自然木纹','t2','g1','木纹与光影','木色从檐下延伸到墙面，让建筑融入林间。'],
  ['山居小院','暖白石纹','r1','h2','石纹与庭院','树影落在细密的石纹上，白墙也有了层次。'],
  ['街角小店','暖棕木纹','g2','t3','街角的暖色','把暖色留在行人靠近的地方，让门店从街道中显现。']
@@ -46,7 +47,7 @@ const slides=[
 function hero(){
  let [name,cat,a,b,t,s]=slides[slide]
  return `<img class="heroPic fade" fetchpriority="high" alt="${name}设计示意" src="img/hero${slide+1}.webp"><div class="wrap heroIn">
- <div class="heroCopy fade"><div class="eyebrow">SDC &nbsp; ARCHITECTURAL SIDING</div><h1>${t}</h1><p>${s}</p><div class="actions"><a class="btn light" href="#products">${icon('layers',19)}探索产品</a><a class="btn glass" href="#cases">${icon('grid',17)}浏览案例</a></div></div>
+ <div class="heroCopy fade"><div class="eyebrow"><span>SDC</span> SELF-CLEANING DECORATIVE CONCRETE</div><h1>${t}</h1><p>${s}</p><div class="actions"><a class="btn light" href="#products">${icon('layers',19)}探索产品</a><a class="btn glass" href="#cases">${icon('grid',17)}浏览案例</a></div></div>
  <div class="heroFoot between"><div class="slideControls"><button data-slide="-1" aria-label="上一张">${icon('left')}</button><button data-slide="1" aria-label="下一张">${icon('right')}</button>
  <span>0${slide+1}</span><div class="meter">${slides.map((x,i)=>`<button data-goto="${i}" class="${i===slide?'active':''}" aria-label="查看${x[0]}"></button>`).join('')}</div><span>04</span></div>
  <a class="heroLegend" href="#studio?a=${a}&b=${b}&hero=${slide}"><div>${name} <span>/</span> ${cat}<small>设计示意 · 查看搭配</small></div>${icon('plus',17)}</a></div></div>`
@@ -94,7 +95,7 @@ function productCard(p){
 const grid=(ps)=>`<div class="cards products">${ps.map(productCard).join('')}</div>`
 const by=(k,ls,v)=>!q.has(k)||ls[+q.get(k)]===v
 const match=(s,word)=>s.toLowerCase().includes(word.toLowerCase().trim())
-const hits=(p,s)=>match([p.name,p.cat,p.series,p.color,p.code,p.t+'mm',uses(p)].join(' '),s)
+const hits=(p,s)=>match([p.name,p.cat,p.series,p.color,p.code,p.t+'mm',uses(p),p.inside?'':materialName].join(' '),s)
 const caseHit=(p,s)=>match([p.title,p.id,p.cat,p.subtitle,p.desc,scenes[p.scene-1]?.name,...p.pids.map(id=>prod(id)?.name)].join(' '),s)
 const colors=['白色','米色','灰色','黑色','棕色','红色'],thick=['5.5 mm','6 mm','15 mm','16 mm','18 mm','21 mm']
 function catalogue(){
@@ -187,7 +188,7 @@ function estimate(){
  return `<div><span>${p.name}　${net.toFixed(2)} ㎡</span><strong>${Math.ceil(net*(1+w/100)*1e6/(p.h*p.w)-1e-9)} 张</strong></div>`}).join(''):`<p>请填写完整的非负数值，墙面总面积须大于门窗面积，损耗率在 0–100% 之间。</p>`
 }
 const qa=[
- ['窑业外墙板适合怎样的立面？','窑业外墙板以水泥等无机材料为主要基材，经成型和养护形成板材。选型时可以把远看的色块、近看的肌理和板缝走向分开考虑。长墙先看窗带与分格，入口再看转角和收边。'],
+ [`${materialName}适合怎样的立面？`,'选材时，远看整体色块，近看表面肌理和板缝走向。长墙先看窗带与分格，入口再看转角和收边。各款材料的自洁性能和适用条件以对应产品的技术资料为准。'],
  ['木纹怎么搭配石纹？','先选覆盖面积较大的主墙，固定屋面、门窗的颜色，再决定入口或端墙用色。让两种材料在转角或退进处交接，用整块样板在日照与背阴处各看一次。'],
  ['横铺和竖铺可以自由互换吗？','先查所选板型的适用方向。纹理方向、板边连接和固定件需要一起核对。墙面延伸到檐下时，还要单独确认檐底板的用途、连接和颜色。'],
  ['选厚板时要注意什么？','连同板材、连接件、基层和收边一起看剖面。比较不同厚度时，门窗侧边、转角和墙脚的完成面位置也要重新核对。板厚本身不能说明整套墙体的性能。'],
@@ -236,7 +237,7 @@ function render(){
  if($('#results'))resultList()
  if($('#estimate'))estimate()
  compareTray()
- document.title=page==='home'?'SDC 窑业外墙板｜建筑外装与空间选材':`${$('h1',app)?.textContent||'选材'}｜SDC`
+ document.title=page==='home'?`SDC ${materialName}｜建筑外装与空间选材`:`${$('h1',app)?.textContent||'选材'}｜SDC`
  if(lastHash.split('?')[0]==='#'+r&&q.has('p'))scroll=$('.results')?.offsetTop-105||0
  else if(lastHash.split('?')[0]==='#'+r&&['products','cases'].includes(r)&&!r.includes('/'))scroll=Math.min(scrollY,$('.filters')?.offsetTop-95||0)
  lastHash=location.hash||'#home'
@@ -319,7 +320,7 @@ document.addEventListener('touchend',e=>{
 },{passive:true})
 let products,projects,groups,scenes,archive
 async function start(){
- const [catalog,list]=await Promise.all(['catalog','gallery'].map(f=>fetch(f+'.json').then(r=>r.json())))
+ const [catalog,list]=await Promise.all(['catalog','gallery'].map(f=>fetch(f+'.json?v=concrete1').then(r=>r.json())))
  ;({products,projects,groups,scenes}=catalog)
  const tags=['','石纹','砖纹','木纹','素色','条纹','混合材质'],pairs=[[],['m2','s1'],['j2','j4'],['g1','t3'],['f1','f3'],['c2','c3'],['t1','m1']]
  archive=list.map(([id,i])=>({id,src:`gallery/${id}.webp`,cat:tags[i],title:['','石纹立面','砖纹组合','木纹应用','素色墙面','线条与分格','多材质搭配'][i],subtitle:tags[i]+' · 选材观察',desc:['','观察水平石纹在转角处的连续性，以及阳光下凸起的阴影。','留意砖纹的水平线与窗台是否协调，比较勾缝和窗框的颜色。','从门窗边看木纹的方向，再比较日照下和檐下的颜色。','观察平整墙面与门窗的比例，留意阴影如何改变大面积底色。','对照开口边缘与线条间距，比较远处和近处的节奏。','把主墙和局部的颜色分开看，留意两种纹理在哪里交接。'][i],tip:'分类取自图库索引。可收藏此图，用编号 '+id+' 咨询相近样板。',pids:pairs[i]}))

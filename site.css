@@ -39,7 +39,8 @@ nav a:hover,#head nav a.on,.utility button:hover,.saved:hover,.under:hover,.crum
 .heroPic,#hero:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 #hero:after{content:"";background:linear-gradient(90deg,rgba(12,15,9,.56) 0%,rgba(16,17,12,.32) 30%,rgba(10,13,9,.02) 68%),linear-gradient(0deg,rgba(13,13,8,.47),transparent 25%);z-index:-1}
 .heroIn{display:flex;height:100%;flex-direction:column;justify-content:center;position:relative}
-.heroCopy{margin-bottom:1.4%}
+.heroCopy{margin-bottom:1.4%;text-shadow:0 1px 9px #0006}
+.heroCopy .actions{text-shadow:none}
 .eyebrow,.en{font:500 .79rem/1.4 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}
 .eyebrow{gap:14px}
 .eyebrow:before{content:"";display:block;width:35px;height:2px;background:var(--accent)}
@@ -288,12 +289,12 @@ nav a{font-size:.94rem}
 .utility .phone svg{width:15px}
 .bar{gap:8px}
 #hero{height:clamp(460px,61svh,580px)}
-#hero:after{background:linear-gradient(90deg,#0c100b8c,transparent 94%),linear-gradient(0deg,#11110dc2,transparent 33%),linear-gradient(0deg,transparent 60%,#0001)}
+#hero:after{background:linear-gradient(90deg,#0c100b8c,#0c100b4f 80%,#0c100b15),linear-gradient(0deg,#11110dc2,transparent 33%),linear-gradient(0deg,transparent 60%,#0001)}
 .heroPic{object-position:56% center}
 .heroCopy{margin-bottom:3%}
-.heroCopy h1{font-size:clamp(2.46rem,10.7vw,3.4rem);margin:16px 0 13px}
+.heroCopy h1{font-size:min(10.7vw,3.4rem);margin:16px 0 13px}
 .heroCopy p{max-width:260px;font-size:1rem;line-height:1.75;text-wrap:balance}
-.heroCopy .eyebrow{letter-spacing:.135em;font-size:.765rem;gap:10px}
+.heroCopy .eyebrow{letter-spacing:.09em;font-size:.75rem;gap:9px}
 .heroCopy .eyebrow:before{width:24px}
 .actions{gap:10px}
 .heroCopy .actions{margin-top:26px}
@@ -379,5 +380,7 @@ dialog{padding:40px 18px 22px;width:95%;max-width:95%}
 .viewer .circle:last-child{left:auto;right:16px}
 .picIndex{bottom:6.5%}
 }
+@media(max-width:450px){.heroCopy .eyebrow span{display:none}.heroCopy .eyebrow{letter-spacing:.075em}}
+@media(max-width:377px){.heroCopy .eyebrow:before{display:none}.heroCopy .eyebrow{letter-spacing:.035em} }
 @media(max-width:377px){.utility{gap:12px}.utility .phone svg,.heroLegend small,.meter{display:none}.slideControls span:last-child:before{content:"/ ";color:white}.logo{width:67px}.heroLegend{font-size:.8rem}.productCard h3{font-size:.98rem}.btn{padding:0 10px}.filter button{padding-inline:7px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
