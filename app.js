@@ -61,6 +61,7 @@ function home(){
  return `<section id="hero" aria-label="建筑外装设计轮播">${hero()}</section>
  <section class="wrap block materials">${title('按纹理选材','MATERIALS','全部产品','products')}<div class="swatchGrid">${cats.map((c,i)=>`<a href="#products?cat=${i}" class="texture">${image(sample(catCovers[i]),c+'样板')}<span>${c}${icon('plus',18)}</span></a>`).join('')}</div></section>
  <section class="wrap block homeSizes">${title('按厚度选外墙','2026 COLLECTION','全部系列','products')}${thicknessRow(true)}</section>
+ <section class="wrap block collectionB">${title('外墙与檐底搭配','SDC COLLECTION 2026','全部新案例','cases?set=3')}${displayedCases(['D009','D004','D020'].map(findCase))}<div class="recent"><a href="#products?collection=B">新增外墙板 · 99 款 ↗</a><a href="#products?use=2">檐底板 · 25 款 ↗</a></div></section>
  <section class="wrap block">${title('按场景看案例','BUILDING TYPES','全部场景','spaces')}${directory(true)}</section>
  <section class="wrap block">${title('日本建筑选集','DESIGN IN JAPAN','浏览专题','cases?set=2')}${displayedCases(['J608','J517','J616'].map(findCase))}</section>
  <section class="wrap block">${title('精选案例','PROJECTS','案例图库','cases')}<div class="cards">${['101','117','113','106','130','151'].map(i=>card(findCase(i))).join('')}</div></section>
@@ -84,7 +85,10 @@ function view(){return `<button class="mainPhoto" data-act="enlarge" aria-label=
 
 const prod=k=>lookup.get(k)
 const findCase=k=>projects.find(p=>p.id===k)||features.find(p=>p.id===k)||archive.find(p=>p.id===k)
-const uses=p=>p.inside?'室内干区':'建筑外墙'
+const scope=p=>p.soffit?'2':p.inside?'1':'0'
+const useKey=()=>['1','2'].includes(q.get('use'))?q.get('use'):'0'
+const uses=p=>['建筑外墙','室内干区','檐底板'][scope(p)]
+const libraryURL=p=>'products?'+(scope(p)==='0'?'':'use='+scope(p)+'&')
 const dims=p=>`${p.t} × ${p.h} × ${p.w} mm`
 function filters(name,key,items){
  return `<div class="filter"><strong>${name}</strong><div>${['全部',...items].map((t,i)=>`<button class="${(q.get(key)??'')===(i?String(i-1):'')?'sel':''}" data-filter="${key}" aria-pressed="${(q.get(key)??'')===(i?String(i-1):'')}" data-val="${i?i-1:''}">${t}</button>`).join('')}</div></div>`
@@ -98,12 +102,12 @@ function productCard(p){
 const grid=(ps)=>`<div class="cards products">${ps.map(productCard).join('')}</div>`
 const by=(k,ls,v)=>!q.has(k)||ls[+q.get(k)]===v
 const match=(s,word)=>s.toLowerCase().includes(word.toLowerCase().trim())
-const hits=(p,s)=>match([p.name,p.cat,p.series,p.pattern,p.line,p.finish,p.color,p.code,p.t+'mm',p.t+' mm',uses(p),p.inside||p.finish==='无涂装'?'':materialName,p.custom?'定制':''].join(' '),s)
+const hits=(p,s)=>match([p.name,p.cat,p.series,p.pattern,p.line,p.finish,p.color,p.code,p.w+'mm',p.w+' mm',p.t+'mm',p.t+' mm',uses(p),p.inside||p.soffit||p.finish==='定色或基板'||p.finish==='无涂装'?'':materialName,p.custom?'定制':''].join(' '),s)
 const caseHit=(p,s)=>!s||(s.toUpperCase().startsWith('SDC-')?p.mapped?.some(id=>prod(id).code===s.toUpperCase()):match([p.title,p.id,p.cat,p.subtitle,p.desc,p.usage,p.kind,...(p.styles||[]),scenes[p.scene-1]?.name,...p.pids.map(id=>prod(id)?.name)].join(' '),s))
 const colors=['白色','米色','灰色','黑色','棕色','红色','蓝绿']
-const thick=['5.5 mm','6 mm','15 mm','16 mm','18 mm','21 mm']
-const lines=['光触媒标准板','亲水标准板','大面平板','定色平板','亲水纹理','光触媒纹理','多彩精纹','立体深雕','外墙补充']
-const faces=['光触媒陶瓷涂层','亲水涂层','无涂装']
+const thick=['5.5 mm','6 mm','15 mm','16 mm','18 mm','21 mm','12 mm','14 mm']
+const lines=['光触媒标准板','亲水标准板','大面平板','定色平板','亲水纹理','光触媒纹理','多彩精纹','立体深雕','外墙补充','矿物与木色','定色与肋纹','精工外墙']
+const faces=['光触媒陶瓷涂层','亲水涂层','无涂装','定色或基板']
 const purposes=['住宅别墅','公寓社区','教育校园','医疗诊所','康养福利','商业零售','办公楼宇','工业仓储','酒店民宿','餐饮茶咖','公共文化','体育场馆','交通设施','住宅街区','综合设施']
 const styles=['简约现代','自然简约','传统和风','现代和风','草原风格','南欧风格','美式风格','典雅风格','英式风格']
 const kinds=['新建','改造'], zones=['住宅庭院','度假文旅','商业空间','室内设计']
@@ -121,12 +125,13 @@ function directory(short=false){
 }
 function thicknessRow(home=false){
  const inside=!home&&q.get('use')==='1'
- const rows=inside?[0,1,2]:[2,3,4,5]
- return `<div class="thickRow" style="--units:${rows.length}">${rows.map(i=>{
+ const soffit=!home&&useKey()==='2', rows=soffit?[1,6,7]:inside?[0,1,2]:[2,3,4,5]
+ return `<div class="thickRow" style="--units:${!home&&q.has('collection')?2:rows.length}">${rows.map(i=>{
  const n=thick[i].split(' ')[0], selected=!home&&q.get('t')===String(i)
- const count=products.filter(p=>p.inside===inside&&p.t==n).length
- const label=inside?['矿物叠板','矿物平板','矿物饰面'][i]:['光触媒与亲水','平板与亲水纹理','多彩与光触媒','立体深雕'][i-2]
+ const count=products.filter(p=>scope(p)===(soffit?'2':inside?'1':'0')&&p.t==n&&(home||!q.has('collection')||p.collection==='B')).length
+ const label=soffit?({1:'平铺木纹',6:'木纹与锈色',7:'宽拼与窄条'})[i]:inside?['矿物叠板','矿物平板','矿物饰面'][i]:['光触媒与亲水','平板与亲水纹理','多彩与亲水','深雕与肋纹'][i-2]
  const body=`<span><b>${n}</b> mm</span><small>${label}</small><em>${count} 款</em>`
+ if(!count)return ''
  return home?`<a href="#products?use=0&t=${i}">${body}</a>`:`<button data-filter="t" data-val="${selected?'':i}" aria-pressed="${selected}">${body}</button>`
  }).join('')}</div>`
 }
@@ -134,24 +139,25 @@ function narrow(name,key,items){
  return `<label class="narrow"><span>${name}</span><select data-narrow="${key}" aria-label="${name}">${options([['','全部'],...items.map((x,i)=>[String(i),x])],q.get(key)??'')}</select></label>`
 }
 function catalogue(){
- const inside=q.get('use')==='1'
- return `<div class="wrap page library">${banner('产品中心','MATERIAL LIBRARY','2026 目录收录 524 款外墙色板，另有 10 款补充样板和 10 款室内样板。可选择三款进行对比。')}
- <div class="segment"><a href="#products" class="${inside?'':'active'}">建筑外墙</a><a href="#products?use=1" class="${inside?'active':''}">室内干区</a><a class="under" href="#guide">选材指南 ${icon('right',15)}</a></div>
+ const inside=useKey()==='1',soffit=useKey()==='2',fresh=q.get('collection')==='B'
+ return `<div class="wrap page library">${banner('产品中心','MATERIAL LIBRARY',`${products.filter(p=>scope(p)==='0').length} 款外墙板、${products.filter(p=>p.soffit).length} 款檐底板与 ${products.filter(p=>p.inside).length} 款室内样板。可选三款对比。`)}
+ <div class="segment"><a href="#products" class="${inside||soffit?'':'active'}">建筑外墙</a><a href="#products?use=2" class="${soffit?'active':''}">檐底板</a><a href="#products?use=1" class="${inside?'active':''}">室内干区</a><a class="under" href="#guide">选材指南 ${icon('right',15)}</a></div>
+ ${!inside&&!soffit?`<div class="recent"><a href="#products" class="${!fresh?'on':''}">全部外墙</a><a class="${fresh?'on':''}" href="#products?collection=B">2026 新增 · 99 款</a><a href="#cases?set=3">看配套案例 ↗</a></div>`:''}
  ${thicknessRow()}
- <div class="filters">${inside?'':filters('纹理','cat',cats)}${filters('色系','color',inside?colors.slice(0,5):colors)}
- ${inside?'':`<div class="moreFilters">${narrow('产品系列','line',lines.map((name,i)=>i===8?name:[15,15,16,16,16,18,18,21][i]+' mm · '+name))}${narrow('涂层','finish',faces)}${narrow('案例关联','found',['有对应案例'])}</div>`}</div>
+ <div class="filters">${inside?'':soffit?filters('纹理','ek',['木纹','水泥肌理']):filters('纹理','cat',cats)}${filters('色系','color',inside?colors.slice(0,5):colors)}
+ ${inside||soffit?'':`<div class="moreFilters">${narrow('产品系列','line',lines.map((name,i)=>i>=8?name:[15,15,16,16,16,18,18,21][i]+' mm · '+name))}${narrow('涂层','finish',faces)}${narrow('案例关联','found',['有对应案例'])}</div>`}</div>
  <div class="results between"><span id="count"></span>${inputbox(q.get('s')||'')}<button data-act="reset">重置筛选</button></div><div id="results"></div></div>`
 }
 function gallery(){
  return `<div class="wrap page library">${banner('案例图库','PROJECT GALLERY',`${fullCases().length.toLocaleString()} 组设计参考，共 ${fullCases().reduce((s,p)=>s+amt(p),0).toLocaleString()} 张图片。可按建筑用途、风格和新建或改造筛选。`)}
- <div class="filters">${filters('场景','place',purposes)}${filters('图集','set',['设计解读','建筑参考','日本专题'])}
+ <div class="filters">${filters('场景','place',purposes)}${filters('图集','set',['设计解读','建筑参考','日本专题','2026 新增'])}
  <div class="moreFilters">${narrow('项目类型','kind',kinds)}${narrow('外观风格','style',styles)}${narrow('墙面纹理','cat',[...cats,'混合材质'])}${narrow('看图选材','photo',['多图案例','有对应样板'])}</div>
  ${q.get('set')==='0'||q.has('area')?filters('专题方向','area',zones):''}</div>
  <div class="results between"><span id="count"></span>${inputbox(q.get('s')||'')}<button data-act="reset">重置筛选</button></div><div id="results"></div></div>`
 }
 function filterCase(p,term){
  const cat=[...cats,'混合材质'][+q.get('cat')]
- return by('set',[0,1,2],p.feature?2:p.src?1:0)&&by('place',purposes,p.usage)&&by('kind',kinds,p.kind)
+ return by('set',[0,1,2,3],p.collection==='B'?3:p.feature?2:p.src?1:0)&&by('place',purposes,p.usage)&&by('kind',kinds,p.kind)
  &&(!q.has('style')||p.styles?.includes(styles[+q.get('style')]))
  &&(!q.has('cat')||(p.src?p.cat===cat:p.pids.some(id=>prod(id).cat===cat)))
  &&(!q.has('photo')||(q.get('photo')==='0'?amt(p)>1:!!p.mapped?.length))
@@ -160,7 +166,7 @@ function filterCase(p,term){
 }
 function resultList(){
  let term=q.get('s')||'',isProduct=page==='products'
- const rows=isProduct?products.filter(p=>p.inside===(q.get('use')==='1')&&by('cat',cats,p.cat)&&by('color',colors,p.color)&&by('t',thick,p.t+' mm')&&by('line',lines,p.line)&&by('finish',faces,p.finish)&&(!q.has('found')||related.has(p.id))&&hits(p,term)):
+ const rows=isProduct?products.filter(p=>scope(p)===useKey()&&(!q.has('collection')||p.collection==='B')&&by('ek',['木纹','水泥肌理'],p.cat)&&by('cat',cats,p.cat)&&by('color',colors,p.color)&&by('t',thick,p.t+' mm')&&by('line',lines,p.line)&&by('finish',faces,p.finish)&&(!q.has('found')||related.has(p.id))&&hits(p,term)):
  fullCases().filter(p=>filterCase(p,term))
 
  const size=isProduct?24:18, max=Math.ceil(rows.length/size), n=Math.max(1,Math.min(Number(q.get('p'))||1,max))
@@ -170,16 +176,18 @@ function resultList(){
 }
 function change(key,val,replace=false){
  if(val==='')q.delete(key);else q.set(key,val)
- if(key==='place'&&val!==''&&q.has('set')&&!fullCases().some(p=>p.usage===purposes[+val]&&(p.feature?2:p.src?1:0)===Number(q.get('set'))))q.delete('set')
+ if(key==='place'&&val!==''&&q.has('set')&&!fullCases().some(p=>p.usage===purposes[+val]&&(p.collection==='B'?3:p.feature?2:p.src?1:0)===Number(q.get('set'))))q.delete('set')
  if(key==='set'&&val!=='0')q.delete('area')
- if(key==='set'&&val!==''&&q.has('place')&&!fullCases().some(p=>p.usage===purposes[+q.get('place')]&&(p.feature?2:p.src?1:0)===Number(val)))q.delete('place')
- if(key==='set'&&val!=='1'){q.delete('style');if(q.get('photo')==='1')q.delete('photo')}
- if(key==='set'&&val==='0')q.delete('kind')
- if(key==='style'&&val!==''||key==='photo'&&val==='1'){q.delete('set');q.delete('area')}
- if(key==='kind'&&val!==''&&q.get('set')==='0'){q.delete('set');q.delete('area')}
- if(key==='line'&&val!==''){if(val==='8')q.delete('t');else q.set('t',String([2,2,3,3,3,4,4,5][+val]));q.delete('finish')}
- if(key==='t'){q.delete('line');if(q.get('finish')==='2'&&val!=='3'||q.get('finish')==='1'&&Number(val)>3)q.delete('finish')}
- if(key==='finish'){q.delete('line');if(val==='2')q.set('t','3');else if(val==='1'&&Number(q.get('t'))>3)q.delete('t')}
+ if(key==='set'&&val!==''&&q.has('place')&&!fullCases().some(p=>p.usage===purposes[+q.get('place')]&&(p.collection==='B'?3:p.feature?2:p.src?1:0)===Number(val)))q.delete('place')
+ if(key==='set'&&!['1','3'].includes(val)){q.delete('style');if(q.get('photo')==='1')q.delete('photo')}
+ if(key==='set'&&['0','3'].includes(val))q.delete('kind')
+ if(q.get('set')!=='3'&&(key==='style'&&val!==''||key==='photo'&&val==='1')){q.delete('set');q.delete('area')}
+ if(key==='kind'&&val!==''&&['0','3'].includes(q.get('set'))){q.delete('set');q.delete('area')}
+ if(['line','t','finish'].includes(key)&&val!==''){
+  const optionsByKey={line:lines,t:thick,finish:faces}
+  const opt=(p,k)=>k==='t'?p.t+' mm':p[k]
+  for(const k of Object.keys(optionsByKey))if(k!==key&&q.has(k)&&!products.some(p=>scope(p)===useKey()&&(!q.has('collection')||p.collection==='B')&&by(key,optionsByKey[key],opt(p,key))&&by(k,optionsByKey[k],opt(p,k))))q.delete(k)
+ }
  if(key!=='p')q.delete('p')
  let h='#'+page+(q.size?'?'+q:'')
  if(replace){history.replaceState(null,'',h);lastHash=h;resultList()}else if(h!==location.hash)location.hash=h
@@ -195,16 +203,16 @@ function detail(p,isProduct){
  let group=groups[p.series],scene=scenes[p.scene-1],d=isProduct?p.name:p.title
  let matches=isProduct?projects.filter(a=>a.pids.includes(p.id)):p.pids.map(prod)
  if(isProduct&&matches.length<3)matches=[...new Set([...matches,...projects.filter(a=>a.pids.some(k=>prod(k).cat===p.cat))])]
- const same=isProduct?products.filter(a=>a.inside===p.inside&&a.cat===p.cat&&a.id!==p.id).sort((a,b)=>Number(b.series===p.series)-Number(a.series===p.series)||Number(b.t===p.t)-Number(a.t===p.t)).slice(0,4):[]
- return `<div class="wrap page">${crumbs([[isProduct?'products'+(p.inside?'?use=1':''):'cases',isProduct?'产品中心':'案例图库'],...(!isProduct&&p.usage?[[sectionURL(p.usage),p.usage]]:[]),...(scene?[[`space/${p.scene}`,scene.name]]:[]),['',d]])}
+ const same=isProduct?products.filter(a=>scope(a)===scope(p)&&a.cat===p.cat&&a.id!==p.id).sort((a,b)=>Number(b.series===p.series)-Number(a.series===p.series)||Number(b.t===p.t)-Number(a.t===p.t)).slice(0,4):[]
+ return `<div class="wrap page">${crumbs([[isProduct?(scope(p)==='0'?'products':'products?use='+scope(p)):'cases',isProduct?'产品中心':'案例图库'],...(!isProduct&&p.usage?[[sectionURL(p.usage),p.usage]]:[]),...(scene?[[`space/${p.scene}`,scene.name]]:[]),['',d]])}
  <div class="detail"><div id="photoArea" class="${isProduct?'productView':''}">${view()}</div>
  <div class="copy"><div class="eyebrow">${isProduct?p.code:'SDC · '+(p.feature?'日本设计参考':p.src?'建筑参考':'设计参考')+' '+p.id}</div>
  <div class="between"><h1>${d}</h1>${fav((isProduct?'p':'c')+p.id)}</div>
  ${isProduct?`${sheet(p,group)}
  <div class="actions"><a class="btn dark" href="#studio?a=${p.id}">试搭与估算</a>${compare(p)}${share}</div><p class="fine">显示色与实样可能有差异。样板编号用于咨询，规格与在售情况请致电确认。</p>${phone}`:
- `<h3>${p.subtitle}</h3><p>${p.desc}</p><p>${p.tip}</p><div class="actions"><a class="btn dark" href="#studio?a=${p.pids[0]}&b=${p.pids[1]}">${p.mapped?.length>1?'试搭对应样板':'试搭相近纹理'}</a>${share}</div><p class="fine">${p.mapped?.length?'案例为设计参考，可在下方查看目录对应样板。':'图片仅作设计参考，推荐样板不代表原案用材。'}</p>${phone}`}
+ `<h3>${p.subtitle}</h3><p>${p.desc}</p><p>${p.tip}</p><div class="actions"><a class="btn dark" href="#studio?a=${p.pids[0]}&b=${p.pids[1]}">${p.mapped?.filter(id=>!prod(id).soffit).length>1?'试搭对应样板':'试搭相近纹理'}</a>${share}</div><p class="fine">${p.mapped?.length?'案例为设计参考，可在下方查看目录对应样板。':'图片仅作设计参考，推荐样板不代表原案用材。'}</p>${phone}`}
  </div></div>
- ${isProduct?`<section class="block">${title('同类样板','MATERIALS','全部产品','products?'+(p.inside?'use=1&':'')+'cat='+cats.indexOf(p.cat))}${grid(same)}</section>${exampleSection(p,matches)}`:caseMaterials(p,matches)}</div>`
+ ${isProduct?`<section class="block">${title('同类样板','MATERIALS','全部产品',libraryURL(p)+(p.soffit?'ek='+['木纹','水泥肌理'].indexOf(p.cat):'cat='+cats.indexOf(p.cat)))}${grid(same)}</section>${exampleSection(p,matches)}`:caseMaterials(p,matches)}</div>`
 }
 function spaces(){
  return `<div class="wrap page">${banner('空间灵感','SPATIAL STUDIES','按建筑用途筛选设计参考，或在下方的外装与室内专题查看配色方案。专题封面为设计示意。')}${title('建筑场景','BUILDING TYPES','案例图库','cases')}${directory()}<section class="block">${title('建筑外装','EXTERIORS')}</section><div class="spaceGrid">${scenes.slice(0,9).map(sceneCard).join('')}</div><section class="block">${title('室内墙面','INTERIORS')}<div class="spaceGrid">${scenes.slice(9).map(sceneCard).join('')}</div></section></div>`
@@ -220,23 +228,23 @@ function space(n){
 
 function studio(){
  let a=prod(q.get('a'))||prod('m2'),b=prod(q.get('b'))||prod(a.inside?'p1':'t1')
- if(a.inside!==b.inside||a===b)b=products.find(p=>p.inside===a.inside&&p!==a)
+ if(scope(a)!==scope(b)||a===b)b=products.find(p=>scope(p)===scope(a)&&p!==a)
  let ratio=Math.min(85,Math.max(15,parseInt(q.get('r'))||65))
- let list=products.filter(p=>p.inside===a.inside).map(p=>[p.id,`${p.t} mm · ${p.name} · ${p.code}`])
+ let list=products.filter(p=>scope(p)===scope(a)).map(p=>[p.id,`${p.t} mm · ${p.name} · ${p.code}`])
  const selector=(key,t,p)=>`<label class="swLabel">${image(sample(p.id),p.name)}<span>${t}<select id="${key}">${options(list,p.id)}</select></span></label>`
  const heroSlide=slides.findIndex(x=>x[2]===a.id&&x[3]===b.id)
- return `<div class="wrap page">${banner('搭配设计','DESIGN STUDIO','选择两种纹理，拖动比例尺查看搭配。复制链接，即可与设计师分享当前组合。')}
+ return `<div class="wrap page">${banner('搭配设计','DESIGN STUDIO','选择同一用途的两款板材，拖动比例尺查看搭配。复制链接，即可与设计师分享当前组合。')}
  <div class="designGrid"><div>
  <div class="board" style="--ratio:${ratio}%"><div style="background-image:url('${sample(a.id)}')"><span>${a.name}</span></div><div style="background-image:url('${sample(b.id)}')"><span>${b.name}</span></div></div>
- <div class="ratio"><input id="ratio" aria-label="主墙比例" type="range" min="15" max="85" value="${ratio}"><div class="between"><span>主墙 <b id="leftVal">${ratio}%</b></span><span>局部 <b id="rightVal">${100-ratio}%</b></span></div></div></div>
- <div class="controls"><div class="pills"><a class="${a.inside?'':'sel'}" href="#studio?a=m2&b=t1">建筑外墙</a><a class="${a.inside?'sel':''}" href="#studio?a=p2&b=l3">室内干区</a></div>
- ${selector('a','主墙样板',a)}${selector('b','局部样板',b)}
+ <div class="ratio"><input id="ratio" aria-label="主材比例" type="range" min="15" max="85" value="${ratio}"><div class="between"><span>主材 <b id="leftVal">${ratio}%</b></span><span>局部 <b id="rightVal">${100-ratio}%</b></span></div></div></div>
+ <div class="controls"><div class="pills"><a class="${scope(a)==='0'?'sel':''}" href="#studio?a=m2&b=t1">建筑外墙</a><a class="${a.soffit?'sel':''}" href="#studio?a=e14201&b=e14801">檐底板</a><a class="${a.inside?'sel':''}" href="#studio?a=p2&b=l3">室内干区</a></div>
+ ${selector('a','主材样板',a)}${selector('b','辅材样板',b)}
  <div class="actions"><button class="btn dark" data-act="swap">互换纹理</button>${share}</div>
  <p class="fine">纹理比例为配色参考。样板规格、铺贴方向及实际色差，需结合实物确认。</p></div></div>
  ${heroSlide>=0?`<div class="sceneRef">${image('img/hero'+(heroSlide+1)+'.webp',slides[heroSlide][0])}<p>${slides[heroSlide][0]}　·　设计示意，搭配样板仅作色调参考</p></div>`:''}
  <section class="block" id="calc">${title('板材用量估算','QUANTITY')}<div class="calc">
- <div class="fields">${[['area','墙面总面积（㎡）','100'],['openings','门窗扣除面积（㎡）','12'],['waste','预计损耗（%）','8']].map(([id,t,v])=>`<label>${t}<input id="${id}" inputmode="decimal" type="number" min="0" max="${id==='waste'?100:1000000}" step="any" value="${v}"></label>`).join('')}</div>
- <div id="estimate" aria-live="polite"></div><p class="fine">按扣除门窗后的净面积、上方配色占比与损耗率分别计算，两种板材各自向上取整。默认值为示例，未计收边、转角和特殊裁切。采购数量以现场排板为准。</p></div></section>
+ <div class="fields">${[['area',a.soffit?'檐底总面积（㎡）':'墙面总面积（㎡）','100'],['openings',a.soffit?'开孔扣除面积（㎡）':'门窗扣除面积（㎡）','12'],['waste','预计损耗（%）','8']].map(([id,t,v])=>`<label>${t}<input id="${id}" inputmode="decimal" type="number" min="0" max="${id==='waste'?100:1000000}" step="any" value="${v}"></label>`).join('')}</div>
+ <div id="estimate" aria-live="polite"></div><p class="fine">按扣除开口后的净面积、上方配色占比与损耗率分别计算，两种板材各自向上取整。默认值为示例，未计收边、转角和特殊裁切。采购数量以现场排板为准。</p></div></section>
  <section class="block">${title('当前样板','MATERIALS')}${grid([a,b])}</section></div>`
 }
 function estimate(){
@@ -246,7 +254,7 @@ function estimate(){
  const ar=$('#area').valueAsNumber,o=$('#openings').valueAsNumber,w=$('#waste').valueAsNumber
  let ready=ar>0&&ar<=1000000&&o>=0&&o<ar&&w>=0&&w<=100
  $('#estimate').innerHTML=ready?[a,b].map((p,i)=>{let net=(ar-o)*(i?100-r:r)/100
- return `<div><span>${p.name}　${net.toFixed(2)} ㎡</span><strong>${Math.ceil(net*(1+w/100)*1e6/(p.h*p.w)-1e-9)} 张</strong></div>`}).join(''):`<p>请填写完整的非负数值，墙面总面积须大于门窗面积，损耗率在 0–100% 之间。</p>`
+ return `<div><span>${p.name}　${net.toFixed(2)} ㎡</span><strong>${Math.ceil(net*(1+w/100)*1e6/(p.h*p.w)-1e-9)} 张</strong></div>`}).join(''):`<p>请填写完整的非负数值，总面积须大于扣除面积，损耗率在 0–100% 之间。</p>`
 }
 const qa=[
  [`${materialName}适合怎样的立面？`,'选材时，远看整体色块，近看表面肌理和板缝走向。长墙先看窗带与分格，入口再看转角和收边。各款材料的自洁性能和适用条件以对应产品的技术资料为准。'],
@@ -258,19 +266,19 @@ const qa=[
  ['如何确认样品和供货？','收藏喜欢的板材或参考图，复制选材清单。咨询时提供项目所在城市、建筑用途、墙面尺寸和计划时间，逐一核对样品、配件及交期。']
 ]
 function sheet(p,group){
- const specs=[['用途',uses(p)],['产品系列',p.line],['表面',[p.pattern||p.series,p.color].join(' · ')],['涂层',p.finish],['厚 × 宽 × 长',dims(p)],['单板参考面积',(p.h*p.w/1e6).toFixed(3)+' ㎡'],['单板参考重量',p.kg?'约 '+p.kg+' kg':''],['目录索引',p.book?'2026 年版 · 第 '+p.book+' 页':''],['选色说明',p.custom?'订单定制色':'']]
- const note=p.finish==='无涂装'?'此款为无涂装基板，不具备成品自洁涂层。饰面做法需另行确认。':p.finish==='亲水涂层'?'雨水在亲水表面铺展，可带走部分污垢。檐下等避雨位置仍需定期检查与清洁。':p.finish?'光触媒在光照下帮助分解部分有机污垢，雨水再将污垢带走。实际效果受朝向、光照和雨淋条件影响。':''
+ const specs=[['用途',uses(p)],['产品系列',p.line],['表面',[p.pattern||p.series,p.color].join(' · ')],['涂层',p.finish],['厚 × 宽 × 长',dims(p)],['单板参考面积',(p.h*p.w/1e6).toFixed(3)+' ㎡'],['单板参考重量',p.kg?'约 '+p.kg+' kg':''],['目录索引',p.book?'2026 年版 · '+(p.collection?'增补册':'主册')+'第 '+p.book+' 页':''],['选色说明',p.finish==='定色或基板'?'按色号确认':p.custom?'订单定制色':'']]
+ const note=p.finish==='无涂装'?'此款为无涂装基板，不具备成品自洁涂层。饰面做法需另行确认。':p.soffit?'檐底专用，请按檐底净面积单独核算，不计入外墙。':p.finish==='定色或基板'?'可选定色或基板，涂装配置以确认单为准。':p.finish==='亲水涂层'?'雨水在亲水表面铺展，可带走部分污垢。檐下等避雨位置仍需定期检查与清洁。':p.finish?'光触媒在光照下帮助分解部分有机污垢，雨水再将污垢带走。实际效果受朝向、光照和雨淋条件影响。':''
  return `<p>${p.finish==='无涂装'?'基板颜色仅供识别。最终外观取决于后续饰面。':group[0]}</p><dl>${specs.filter(r=>r[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${note||group[1]?`<p>${note||group[1]}</p>`:''}`
 }
 function caseMaterials(p,matches){
- return `${p.mapped?.length?`<section class="block">${title('目录对应样板','MATERIAL INDEX','全部产品','products')}<p class="lead">按案例资料中的外墙型号对应到 2026 目录，具体使用部位与国内供货请咨询确认。</p>${grid(p.mapped.map(prod))}</section>`:`<section class="block">${title('相近纹理','MATERIALS','全部产品','products'+(matches[0]?.inside?'?use=1':''))}${grid(matches)}</section>`}
+ return `${p.mapped?.length?`<section class="block">${title('目录对应样板','MATERIAL INDEX','全部产品','products')}<p class="lead">按案例资料对应到 2026 目录，檐底板与外墙板分列，具体使用部位与国内供货请咨询确认。</p>${grid(p.mapped.map(prod))}</section>`:`<section class="block">${title('相近纹理','MATERIALS','全部产品','products'+(matches[0]?.inside?'?use=1':''))}${grid(matches)}</section>`}
  <section class="block">${title('更多参考','PROJECTS','同场景案例',p.usage?sectionURL(p.usage):'cases')}${displayedCases(fullCases().filter(z=>z!==p&&(p.scene?z.scene===p.scene:p.usage?z.usage===p.usage:z.cat===p.cat)).slice(0,3))}</section>`
 }
 function exampleSection(p,matches){
  const exact=related.get(p.id)
- const fallback=matches.filter(a=>a.pids.some(k=>prod(k).inside===p.inside))
+ const fallback=matches.filter(a=>a.pids.some(k=>scope(prod(k))===scope(p)))
  const items=exact||fallback
- if(!items.length||p.finish==='无涂装')return ''
+ if(!items.length||p.finish==='无涂装'||p.soffit&&!exact)return ''
  return `<section class="block">${title(exact?'关联案例':'搭配参考','PROJECTS',exact?'查看全部 '+exact.length+' 组':'案例图库',exact?'cases?photo=1&s='+p.code:'cases')}${displayedCases(items.slice(0,3))}</section>`
 }
 function learning(){
@@ -298,11 +306,11 @@ function compareTray(){
 }
 function compareDialog(){
  let ps=cmp.map(prod)
- openDialog(`<h2>样板对比</h2><div class="comparisons" style="--n:${ps.length}">${ps.map(p=>`<a href="#product/${p.id}">${image(sample(p.id),p.name)}<h3>${p.name}</h3><p>${p.code}</p><p>${uses(p)}</p><p>${p.cat} · ${p.color}</p><p>${p.line}</p><p>${p.finish||uses(p)}</p><p>厚 ${p.t} mm</p><p>${p.w} × ${p.h} mm</p></a>`).join('')}</div><div class="actions">${ps[0].inside===ps[1].inside?`<a class="btn dark" href="#studio?a=${ps[0].id}&b=${ps[1].id}">试搭前两款</a>`:''}${consult}</div>`)
+ openDialog(`<h2>样板对比</h2><div class="comparisons" style="--n:${ps.length}">${ps.map(p=>`<a href="#product/${p.id}">${image(sample(p.id),p.name)}<h3>${p.name}</h3><p>${p.code}</p><p>${uses(p)}</p><p>${p.cat} · ${p.color}</p><p>${p.line}</p><p>${p.finish||uses(p)}</p><p>厚 ${p.t} mm</p><p>${p.w} × ${p.h} mm</p></a>`).join('')}</div><div class="actions">${scope(ps[0])===scope(ps[1])?`<a class="btn dark" href="#studio?a=${ps[0].id}&b=${ps[1].id}">试搭前两款</a>`:''}${consult}</div>`)
 }
 function searchResults(v=''){
  const ps=products.filter(p=>hits(p,v)).slice(0,5)
- const productScope=ps.length&&ps.every(p=>p.inside)?'products?use=1&':'products?'
+ const productScope=ps.length&&ps.every(p=>scope(p)===scope(ps[0]))?libraryURL(ps[0]):'products?'
  const cs=fullCases().filter(p=>caseHit(p,v)).slice(0,5)
  return `<div class="searchCols">${[['产品','products',ps],['案例','cases',cs]].map(([label,url,rows])=>`<div><strong>${label}</strong>${rows.map(p=>`<a href="#${p.name?'product':'case'}/${p.id}">${image(p.name?sample(p.id):p.src||projectImg(p.photos[0]),p.name||p.title)}<span>${p.name||p.title}<small>${p.code||p.id}</small></span></a>`).join('')||'<p>未找到匹配结果</p>'}<a class="under" href="#${url==='products'?productScope:'cases?'}s=${encodeURIComponent(v)}">全部${label}结果</a></div>`).join('')}</div>`
 }
@@ -350,7 +358,7 @@ function addCompare(k){
 function switchMat(key){
  let a=$('#a').value,b=$('#b').value,r=+$('#ratio').value
  if(key==='swap'){[a,b]=[b,a];r=100-r}
- if(a===b){let other=products.find(p=>p.inside===prod(a).inside&&p.id!==a).id;if(key==='a')b=other;else a=other}
+ if(a===b){let other=products.find(p=>scope(p)===scope(prod(a))&&p.id!==a).id;if(key==='a')b=other;else a=other}
  const inputs=$$('.fields input').map(x=>x.value),y=scrollY
  history.replaceState(null,'',`#studio?a=${a}&b=${b}&r=${r}`);render()
  $$('.fields input').forEach((x,i)=>x.value=inputs[i]);estimate();scrollTo(0,y)
@@ -377,7 +385,7 @@ document.addEventListener('click',e=>{
  case 'clear':addCompare('');break
  case 'compare':compareDialog();break
  case 'swap':switchMat('swap');break
- case 'reset':location.hash=page+(page==='products'&&q.get('use')==='1'?'?use=1':'');break
+ case 'reset':location.hash=page+(page==='products'&&useKey()!=='0'?'?use='+useKey():'');break
  }
 })
 document.addEventListener('input',({target:b})=>{
@@ -418,7 +426,7 @@ const guidance={
  '综合设施':'从远处观察建筑轮廓，再从入口附近核对墙面的纹理尺度。'
 }
 async function start(){
- const [catalog,list]=await Promise.all(['catalog','gallery'].map(f=>fetch(f+'.json?v=library26b').then(r=>r.json())))
+ const [catalog,list]=await Promise.all(['catalog','gallery'].map(f=>fetch(f+'.json?v=materials26c').then(r=>r.json())))
  ;({products,projects,groups,scenes}=catalog)
  lookup=new Map(products.map(p=>[p.id,p]))
  related=new Map()
@@ -433,6 +441,7 @@ async function start(){
   return p
  }).sort((a,b)=>Number(amt(b)>1)-Number(amt(a)>1))
  features=list.features.map(p=>({...p,src:p.sources[0],feature:true}))
+ for(const p of features)for(const k of p.mapped||[]){if(!related.has(k))related.set(k,[]);related.get(k).push(p)}
  const usesByScene=[null,8,8,10,0,0,0,9,5,5,8,0,9,5,6,10]
  for(const p of projects){
   p.usage=purposes[p.scene?usesByScene[p.scene]:p.id==='211'?6:p.id==='208'?1:0]

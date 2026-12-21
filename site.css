@@ -465,3 +465,9 @@ dialog{padding:40px 18px 22px;width:95%;max-width:95%}
 .card .caption h3{line-height:1.4}
 @media(min-width:1051px){.library .moreFilters:has([data-narrow="line"]){grid-template-columns:1.25fr 1fr .9fr}}
 @media(max-width:740px){.library .moreFilters:has([data-narrow="line"]) label:first-child{grid-column:1/-1}.narrow select{background-position:right 8px center;padding-right:24px}}
+
+.recent{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:18px 0 0}
+.recent a{font-size:.92rem;display:inline-flex;align-items:center;min-height:40px;color:var(--muted);border-bottom:2px solid transparent}
+.recent a.on,.recent a:hover,.collectionB .recent a{color:var(--accent);border-color:currentColor}
+.collectionB .recent{justify-content:center;gap:12px 32px}
+@media(max-width:540px){.segment{flex-wrap:wrap;gap:4px 15px}.segment .under{display:none}.recent{gap:4px 13px}.recent a{font-size:.82rem}.collectionB .recent{gap:8px 18px}.collectionB .recent a{font-size:.88rem}}
